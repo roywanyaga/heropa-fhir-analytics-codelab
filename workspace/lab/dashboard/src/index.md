@@ -13,6 +13,7 @@ const tables = await FileAttachment("data/tables.csv").csv({typed: true});
 const built = (await FileAttachment("data/built.csv").csv())[0].built;
 const empty = kpis.every((k) => Number(k.value) === 0);
 const accents = [];
+const ageGroups = ['0-4', '5-14', '15-24', '25-49', '50+', 'Unknown'];
 ```
 
 <img class="logo" src="./assets/ohs-logo.png" alt="Open Health Stack Software Foundation">
@@ -32,7 +33,7 @@ ${empty ? html`<div class="empty"><strong>No data in the analytics database yet<
 <div class="kpis">${kpis.map((k, i) => bigNumber(k.metric, k.value, accents[i % accents.length]))}</div>
 
 <div class="grid grid-cols-2">
-  ${card("Patients by age group and gender", "Count of distinct patients", resize((width) => groupedBars(genderAge, {x: "age_group", y: "patients", fill: "gender", order: ["0-4", "5-14", "15-24", "25-49", "50+", "Unknown"], width})))}
+  ${card("Patients by age group and gender", "Count of distinct patients", resize((width) => groupedBars(genderAge, {x: "age_group", y: "patients", fill: "gender", order: ageGroups, width})))}
   ${card("Visits per month", "Encounters, by the month they started", resize((width) => monthLine(visits, {y: "visits", width})))}
 </div>
 

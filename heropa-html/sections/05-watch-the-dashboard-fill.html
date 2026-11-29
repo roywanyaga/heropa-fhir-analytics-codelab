@@ -9,15 +9,25 @@
 </ol>
 <h3 style="color: #43799b;">Change a query</h3>
 <ol>
-<li>In <code>gender_age.csv.sh</code>, make three small changes so that the second group becomes ages 5 to 17 and the third starts at 18.
-<ul>
-<li><code>&lt; 15</code> becomes <code>&lt; 18</code></li>
-<li><code>'5-14'</code> becomes <code>'5-17'</code></li>
-<li><code>'15-24'</code> becomes <code>'18-24'</code></li>
-</ul>
+<li>
+<p>Open <code>dashboard/src/data/gender_age.csv.sh</code>. You will make the second age group 5 to 17 and start the third at 18. Click <strong>Insert</strong> on this block, or replace the two <code>WHEN</code> lines for <code>'5-14'</code> and <code>'15-24'</code> by hand.</p>
+<p>&lt;!-- codelab-insert file=&quot;dashboard/src/data/gender_age.csv.sh&quot; replace=&quot;WHEN date_part('year', age(birth_date::date)) &lt; 15 THEN '5-14'&quot; then=&quot;WHEN date_part('year', age(birth_date::date)) &lt; 25&quot; --&gt;</p>
+<pre style="background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: auto; white-space: pre;"><code style="white-space: pre; font-family: monospace;">WHEN date_part('year', age(birth_date::date)) &lt; 18 THEN '5-17'
+WHEN date_part('year', age(birth_date::date)) &lt; 25 THEN '18-24'
+</code></pre>
+<p>The change is <code>&lt; 15</code> to <code>&lt; 18</code>, <code>'5-14'</code> to <code>'5-17'</code> and <code>'15-24'</code> to <code>'18-24'</code>.</p>
 </li>
-<li>Open <code>dashboard/src/index.md</code> and change <code>&quot;5-14&quot;, &quot;15-24&quot;</code> in the <code>order</code> list to <code>&quot;5-17&quot;, &quot;18-24&quot;</code>.</li>
-<li>Save both files. The Pipeline log shows the build and then <code>BUILD OK</code>.</li>
-<li>Switch to the Dashboard tab. It reloads, and the chart uses the new groups.</li>
+<li>
+<p>Open <code>dashboard/src/index.md</code>. Near the top, the list of age groups sets the order of the bars. Click <strong>Insert</strong> on this block, or change <code>'5-14', '15-24'</code> to <code>'5-17', '18-24'</code> by hand.</p>
+<p>&lt;!-- codelab-insert file=&quot;dashboard/src/index.md&quot; replace=&quot;const ageGroups = ['0-4', '5-14', '15-24', '25-49', '50+', 'Unknown'];&quot; --&gt;</p>
+<pre style="background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: auto; white-space: pre;"><code style="white-space: pre; font-family: monospace;">const ageGroups = ['0-4', '5-17', '18-24', '25-49', '50+', 'Unknown'];
+</code></pre>
+</li>
+<li>
+<p>Click <strong>Save all</strong> at the bottom of the Editor. The Pipeline log shows the build and then <code>BUILD OK</code>.</p>
+</li>
+<li>
+<p>Switch to the Dashboard tab. It reloads, and the chart uses the new groups.</p>
+</li>
 </ol>
 <p>Saving a file in <code>dashboard/src</code> rebuilds the dashboard at once. A change in the database does not, because the dashboard only reads the tables when it is built. The lab watches the tables for you and rebuilds when they change.</p>

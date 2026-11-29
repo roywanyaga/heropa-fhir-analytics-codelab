@@ -24,6 +24,7 @@
 const vscode = require('vscode');
 const fs = require('fs');
 const { execFile } = require('child_process');
+const insert = require('./insert');
 
 const GUIDE = process.env.CODELAB_GUIDE || '/opt/codelab/guide/course-manual.md';
 const LAB_URL = (process.env.LAB_URL || '').replace(/\/+$/, '');
@@ -59,6 +60,32 @@ const guideIsOpen = () =>
 const pageIsOpen = (page) =>
   anyTab((input) => input instanceof vscode.TabInputWebview && input.viewType.endsWith(page.view));
 const terminalIsOpen = () => vscode.window.terminals.length > 0;
+
+// Locks the pane that holds the guide, so nothing opens on top of it. An
+// Insert button works by opening a small file, and the editor opens a file in
+// the pane that was clicked last. In the guide's pane that file would cover
+// the guide for a moment, and the editor draws a covered guide from the start
+// again. A locked pane sends the file to the pane used before it.
+const ORDINAL = ['First', 'Second', 'Third', 'Fourth', 'Fifth', 'Sixth', 'Seventh', 'Eighth'];
+const isGuidePreview = (input) =>
+  (input instanceof vscode.TabInputCustom && input.viewType === GUIDE_EDITOR) ||
+  (input instanceof vscode.TabInputWebview && /markdown\.preview/.test(input.viewType));
+async function lockGuide() {
+  if (REDUCED) return;
+  // A pane that also holds other tabs is left alone. The learner put them
+  // there, and a lock would get in the way.
+  const group = vscode.window.tabGroups.all.find(
+    (candidate) => candidate.tabs.length > 0 && candidate.tabs.every((tab) => isGuidePreview(tab.input)),
+  );
+  if (!group || !ORDINAL[group.viewColumn - 1]) return;
+  const before = vscode.window.tabGroups.activeTabGroup.viewColumn;
+  // The lock command works on the pane that has the keyboard.
+  await vscode.commands.executeCommand('workbench.action.focus' + ORDINAL[group.viewColumn - 1] + 'EditorGroup');
+  await vscode.commands.executeCommand('workbench.action.lockEditorGroup');
+  if (before !== group.viewColumn && ORDINAL[before - 1]) {
+    await vscode.commands.executeCommand('workbench.action.focus' + ORDINAL[before - 1] + 'EditorGroup');
+  }
+}
 
 function pageHtml(page) {
   const nonce = Math.random().toString(36).slice(2) + Date.now().toString(36);
@@ -112,7 +139,10 @@ async function arrange(want) {
   const needBuild = !REDUCED && want.build && !pageIsOpen(BUILD) && LAB_URL !== '';
   const needOutput = !REDUCED && want.output && !pageIsOpen(OUTPUT) && LAB_URL !== '';
   const needTerminal = want.terminal && !terminalIsOpen();
-  if (!needGuide && !needBuild && !needOutput && !needTerminal) return;
+  if (!needGuide && !needBuild && !needOutput && !needTerminal) {
+    await lockGuide();
+    return;
+  }
 
   await vscode.commands.executeCommand('vscode.setEditorLayout', LAYOUT);
 
@@ -146,6 +176,7 @@ async function arrange(want) {
     await new Promise((resolve) => setTimeout(resolve, 1500));
     buildPanel.reveal(COLUMN.build, true);
   }
+  await lockGuide();
   await vscode.commands.executeCommand('workbench.action.focusFirstEditorGroup');
 }
 
@@ -252,11 +283,16 @@ function activate(context) {
   statusButton(context, '$(database) FHIR server', 'Open the FHIR server in a new browser tab', 'codelab.openFhir', 105);
   statusButton(context, '$(server-process) Pipelines', 'Open the FHIR Data Pipes controller in a new browser tab', 'codelab.openPipelines', 104);
   statusButton(context, '$(graph) Dashboard', 'Open the dashboard in a new browser tab', 'codelab.openApp', 103);
+  // Saving a file in dashboard/src starts a dashboard build, so this button is
+  // also the quick way to save changes in more than one file.
+  statusButton(context, '$(save-all) Save all', 'Save every open file. Saving a dashboard file starts a rebuild.', 'workbench.action.files.saveAll', 102.7);
   statusButton(context, '$(play) Run pipeline', 'Start a full pipeline run', 'codelab.runPipeline', 102.5);
   statusButton(context, '$(refresh) Refresh dashboard', 'Rebuild the dashboard from the analytics database', 'codelab.buildNow', 102.2);
   statusButton(context, '$(book) Guide', 'Show the codelab guide', 'codelab.showGuide', 102);
   const where = REDUCED ? ' in a new browser tab' : '';
   statusButton(context, '$(tools) Pipeline log', 'Show the pipeline log' + where, 'codelab.showBuild', 101);
+
+  insert.register(context);
 
   arrange({ guide: true, build: true, terminal: true });
 
@@ -269,4 +305,11 @@ function activate(context) {
   }
 }
 
-module.exports = { activate, deactivate() {} };
+// The Markdown preview asks the extension to extend itself, for the blocks
+// that get an Insert button.
+function activateAndExtend(context) {
+  activate(context);
+  return { extendMarkdownIt: insert.extendMarkdownIt };
+}
+
+module.exports = { activate: activateAndExtend, deactivate() {} };

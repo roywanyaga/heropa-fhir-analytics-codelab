@@ -224,6 +224,7 @@ On the first course test the environment made from the course launched with `Suc
 
 Verified on a VM (2 vCPU, 7.6 GB, 19 GB disk): provisioning, the workspace image build, `lab-init.sh`, all five containers healthy, the Editor, the Controller UI on 8443, the data load, a full pipeline run into Postgres (flat tables matched the FHIR server), and the dashboard build. The rest of this list is still to check.
 
+*   The Insert buttons, the Save all button and the light theme, ported from the Data Capture codelab (`insert.js`, the locked guide pane). Rebuild the workspace image, run `./lab-init.sh`, then click Insert on the three marked blocks (steps 5 and 6) and check the code lands in the right place, and that Save all rebuilds the dashboard once.
 *   `run-pipeline` posts to `/run?runMode=FULL` on the controller. Check it, and `--incremental`, against the controller version, or copy the request from the Controller UI's network tab.
 *   That an edited ViewDefinition takes effect on the next Run Full, and that a `where` line really drops the rows (manual section 6).
 *   That the Sengmany family is on the server (`/fhir/Patient?name=Somsak&_revinclude=Immunization:patient`).

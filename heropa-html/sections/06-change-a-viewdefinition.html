@@ -5,7 +5,8 @@
 <p>Open <code>pipeline/config/views/patient_flat_view.json</code>.</p>
 </li>
 <li>
-<p>Add a <code>where</code> list after the <code>&quot;resource&quot;: &quot;Patient&quot;</code> line. The line before it ends in a comma, so keep the commas right.</p>
+<p>Add a <code>where</code> list after the <code>&quot;resource&quot;: &quot;Patient&quot;</code> line. Click <strong>Insert</strong> on this block, or paste it in by hand. Keep the commas right.</p>
+<p>&lt;!-- codelab-insert file=&quot;pipeline/config/views/patient_flat_view.json&quot; replace=&quot;&quot;resource&quot;: &quot;Patient&quot;,&quot; --&gt;</p>
 <pre style="background: #f6f8fa; border: 1px solid #ddd; padding: 12px; overflow-x: auto; white-space: pre;"><code style="white-space: pre; font-family: monospace;">&quot;resource&quot;: &quot;Patient&quot;,
 &quot;where&quot;: [
   { &quot;path&quot;: &quot;gender = 'female'&quot; }
@@ -13,7 +14,7 @@
 </code></pre>
 </li>
 <li>
-<p>Save the file. Nothing changes yet, because the pipeline has not run again.</p>
+<p>Press Ctrl+S to save the file. Nothing changes yet, because the pipeline has not run again.</p>
 </li>
 <li>
 <p>Run a full pipeline from the Pipelines tab, or type <code>run-pipeline</code> in the Terminal.</p>

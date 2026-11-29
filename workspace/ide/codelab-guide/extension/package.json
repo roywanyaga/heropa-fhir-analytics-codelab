@@ -2,7 +2,7 @@
   "name": "codelab-guide",
   "displayName": "Codelab guide",
   "description": "Lays out a terminal, the pipeline log and the course guide, one step at a time, when the editor opens.",
-  "version": "2.2.0",
+  "version": "2.3.0",
   "publisher": "ohs",
   "engines": {
     "vscode": "^1.80.0"
@@ -15,6 +15,7 @@
     "onWebviewPanel:codelab.output"
   ],
   "contributes": {
+    "markdown.markdownItPlugins": true,
     "commands": [
       {
         "command": "codelab.openApp",

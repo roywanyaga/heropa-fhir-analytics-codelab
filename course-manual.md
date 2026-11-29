@@ -26,6 +26,14 @@ The files you will meet.
 | `dashboard/src/components/charts.js` | Chart helpers shared by the pages |
 | `data/generate.py` | The synthetic data generator |
 
+### Put code into your files
+
+A block of code in this guide has a **Copy** button in its top right corner. A block that changes one of your files also has an **Insert** button. It puts the code into the file for you, at the place the step names, and selects the new code so you can see what changed. You do not have to copy and paste.
+
+*   **Insert** does not save the file. Click **Save all** at the bottom of the Editor, which saves every open file in one click, or press Ctrl+S in each file.
+*   Ctrl+Z takes the code out again. A second click on **Insert** changes nothing, and a message says the code is already there.
+*   If **Insert** cannot find the place, a message says so. Use **Copy** and paste the code yourself then.
+
 Come back to the lab after a break, or when a tab stops loading: start the VM in Heropa if it is stopped, reload the tabs, and if they do not load run `./lab-init.sh` again in `~/analytics-codelab`. It is safe at any time and your changes are kept. `./lab-init.sh --info` prints the addresses and the password without changing anything.
 
 ## 3. Look at the data on the FHIR server
@@ -180,12 +188,23 @@ Observable Framework builds a static site. Each file in `dashboard/src/data` tha
 
 ### Change a query
 
-1. In `gender_age.csv.sh`, make three small changes so that the second group becomes ages 5 to 17 and the third starts at 18.
-   *   `< 15` becomes `< 18`
-   *   `'5-14'` becomes `'5-17'`
-   *   `'15-24'` becomes `'18-24'`
-2. Open `dashboard/src/index.md` and change `"5-14", "15-24"` in the `order` list to `"5-17", "18-24"`.
-3. Save both files. The Pipeline log shows the build and then `BUILD OK`.
+1. Open `dashboard/src/data/gender_age.csv.sh`. You will make the second age group 5 to 17 and start the third at 18. Click **Insert** on this block, or replace the two `WHEN` lines for `'5-14'` and `'15-24'` by hand.
+
+   <!-- codelab-insert file="dashboard/src/data/gender_age.csv.sh" replace="WHEN date_part('year', age(birth_date::date)) < 15 THEN '5-14'" then="WHEN date_part('year', age(birth_date::date)) < 25" -->
+   ```sql
+   WHEN date_part('year', age(birth_date::date)) < 18 THEN '5-17'
+   WHEN date_part('year', age(birth_date::date)) < 25 THEN '18-24'
+   ```
+
+   The change is `< 15` to `< 18`, `'5-14'` to `'5-17'` and `'15-24'` to `'18-24'`.
+2. Open `dashboard/src/index.md`. Near the top, the list of age groups sets the order of the bars. Click **Insert** on this block, or change `'5-14', '15-24'` to `'5-17', '18-24'` by hand.
+
+   <!-- codelab-insert file="dashboard/src/index.md" replace="const ageGroups = ['0-4', '5-14', '15-24', '25-49', '50+', 'Unknown'];" -->
+   ```js
+   const ageGroups = ['0-4', '5-17', '18-24', '25-49', '50+', 'Unknown'];
+   ```
+
+3. Click **Save all** at the bottom of the Editor. The Pipeline log shows the build and then `BUILD OK`.
 4. Switch to the Dashboard tab. It reloads, and the chart uses the new groups.
 
 Saving a file in `dashboard/src` rebuilds the dashboard at once. A change in the database does not, because the dashboard only reads the tables when it is built. The lab watches the tables for you and rebuilds when they change.
@@ -195,8 +214,9 @@ Saving a file in `dashboard/src` rebuilds the dashboard at once. A change in the
 A ViewDefinition decides which resources become rows and which fields become columns. You will change the Patient view so that it keeps only female patients, and watch the dashboard follow.
 
 1. Open `pipeline/config/views/patient_flat_view.json`.
-2. Add a `where` list after the `"resource": "Patient"` line. The line before it ends in a comma, so keep the commas right.
+2. Add a `where` list after the `"resource": "Patient"` line. Click **Insert** on this block, or paste it in by hand. Keep the commas right.
 
+   <!-- codelab-insert file="pipeline/config/views/patient_flat_view.json" replace="&quot;resource&quot;: &quot;Patient&quot;," -->
    ```json
    "resource": "Patient",
    "where": [
@@ -204,7 +224,7 @@ A ViewDefinition decides which resources become rows and which fields become col
    ],
    ```
 
-3. Save the file. Nothing changes yet, because the pipeline has not run again.
+3. Press Ctrl+S to save the file. Nothing changes yet, because the pipeline has not run again.
 4. Run a full pipeline from the Pipelines tab, or type `run-pipeline` in the Terminal.
 5. Watch the Dashboard tab. The patient number drops and the gender chart has one gender. The Patient bar in the rows chart gets shorter.
 6. Put it back. First restore the shipped views.
