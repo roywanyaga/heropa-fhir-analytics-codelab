@@ -138,6 +138,13 @@ pipes_url() {
     sed -E "s#^(https?://[^/:]+)(:[0-9]+)?\$#\\1:$port/#" <<<"$base"
 }
 
+# Metabase has a port of its own too, 8444 unless LAB_METABASE_PORT says otherwise.
+metabase_url() {
+    local port="${LAB_METABASE_PORT:-8444}" base="$LAB_URL"
+    base="${base%%/}"
+    sed -E "s#^(https?://[^/:]+)(:[0-9]+)?\$#\\1:$port/#" <<<"$base"
+}
+
 print_addresses() {
     local password="$IDE_PASSWORD"
     [[ "$IDE_AUTH" == none ]] && password="none needed"
@@ -146,6 +153,7 @@ print_addresses() {
   Editor password   $password
   FHIR server       $LAB_URL/fhir/Patient?_summary=count
   Pipelines         $(pipes_url)
+  Metabase          $(metabase_url)
   Dashboard         $LAB_URL/dashboard/
 EOF
     [[ "$LAB_MODE" == full ]] || printf '  Pipeline log      %s/buildlog/\n' "$LAB_URL"
@@ -555,6 +563,18 @@ docker image inspect analytics-codelab-workspace:local >/dev/null 2>&1 \
 
 info "Starting the lab"
 compose up -d --remove-orphans
+
+# The Postgres volume of an older lab was made before Metabase existed, and its
+# first-run script does not run again. Make the database if it is missing, and
+# start Metabase again so it finds it.
+for _ in $(seq 1 30); do
+    docker exec an-postgres pg_isready -U postgres >/dev/null 2>&1 && break
+    sleep 2
+done
+if ! docker exec an-postgres psql -U postgres -tAc "SELECT 1 FROM pg_database WHERE datname='metabase'" 2>/dev/null | grep -q 1; then
+    docker exec an-postgres psql -U postgres -c "CREATE DATABASE metabase" >/dev/null 2>&1 \
+        && docker restart an-metabase >/dev/null 2>&1 || true
+fi
 # nginx reads the certificate and LAB_URL only when it starts.
 compose restart nginx >/dev/null
 

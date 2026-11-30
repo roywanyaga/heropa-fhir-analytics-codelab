@@ -27,6 +27,7 @@ There is no Spark and no Parquet view layer. The pipeline flattens the ViewDefin
 | `/dashboard/` | The dashboard, built after every save by a watcher |
 | `/fhir/` | The FHIR server, read only |
 | `:8443` | The Controller UI, on a port of its own, because its pages use links from the root |
+| `:8444` | Metabase, on a port of its own, because it does not run under a path. Its settings live in the `metabase` database on the lab Postgres. |
 
 The dashboard is a static build, not the Observable preview server, so it works under a path and needs no websocket. Two watchers rebuild it. `codelab-watch` rebuilds when a file in `dashboard/src` is saved. `data-watch` polls the row counts of six flat tables every 15 seconds and rebuilds once they have stopped changing, so a learner sees the numbers move about 30 seconds after a pipeline run without a click. `refresh` does it at once.
 
@@ -64,7 +65,7 @@ Set the network on a template first, as the data capture codelab does. When it w
    * Instance type: `t3.large` (2 vCPU, 8 GB memory, 10 VLU an hour). This is what the first course used and it ran the lab.
    * Storage: 20 GB. This is the most the account allowed. A bigger disk is better if you can have it, because the images take about 7 GB, the workspace build needs the same again while it runs, and the data grows. **The size cannot be changed once the final template is saved.**
    * Connection type: SSH. Username `ubuntu`.
-4. Open the row action menu of the VM and choose **Edit network**. Tick **Allocate a permanent public IP address**. Add inbound TCP rules for 80, 443 and 8443 from `0.0.0.0/0`. Port 80 is for the Let's Encrypt check. Leave outbound traffic allowed.
+4. Open the row action menu of the VM and choose **Edit network**. Tick **Allocate a permanent public IP address**. Add inbound TCP rules for 80, 443, 8443 and 8444 from `0.0.0.0/0`. Port 80 is for the Let's Encrypt check. Leave outbound traffic allowed.
 5. Launch an environment from this template, name it `FHIR Analytics Draft`, and open its terminal.
 
 ### 2. Put the lab on the VM
@@ -225,6 +226,7 @@ On the first course test the environment made from the course launched with `Suc
 Verified on a VM (2 vCPU, 7.6 GB, 19 GB disk): provisioning, the workspace image build, `lab-init.sh`, all five containers healthy, the Editor, the Controller UI on 8443, the data load, a full pipeline run into Postgres (flat tables matched the FHIR server), and the dashboard build. The rest of this list is still to check.
 
 *   The Insert buttons, the Save all button and the light theme, ported from the Data Capture codelab (`insert.js`, the locked guide pane). Rebuild the workspace image, run `./lab-init.sh`, then click Insert on the three marked blocks (steps 5 and 6) and check the code lands in the right place, and that Save all rebuilds the dashboard once.
+*   Metabase (new): that it starts on the 8 GB instance next to HAPI and the pipeline, that port 8444 works behind the inbound rule, and that the analytics connection (host `postgres`, database `analytics`) works. The setup wizard still shows on first open. A setup script could pre-seed the admin account and the connection.
 *   `run-pipeline` posts to `/run?runMode=FULL` on the controller. Check it, and `--incremental`, against the controller version, or copy the request from the Controller UI's network tab.
 *   That an edited ViewDefinition takes effect on the next Run Full, and that a `where` line really drops the rows (manual section 6).
 *   That the Sengmany family is on the server (`/fhir/Patient?name=Somsak&_revinclude=Immunization:patient`).
